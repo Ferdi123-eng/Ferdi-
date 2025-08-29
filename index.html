@@ -1,0 +1,259 @@
+<!doctype html>
+
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Halaman Pembayaran</title>
+  <meta name="description" content="Metode pembayaran via DANA, GoPay, dan QRIS" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #0b1020;
+      --card: #111733;
+      --muted: #8da2c0;
+      --text: #eaf2ff;
+      --primary: #4da3ff;
+      --primary-2: #7bd2ff;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --ring: 0 0 0 2px rgba(77,163,255,.35);
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Poppins, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+      color:var(--text); background:
+        radial-gradient(1200px 600px at 10% -20%, rgba(77,163,255,.15), transparent 60%),
+        radial-gradient(1000px 500px at 110% -10%, rgba(123,210,255,.12), transparent 60%),
+        linear-gradient(180deg, #0a0f1f 0%, #0b1020 100%);
+      min-height:100%;
+    }
+    .container{max-width:1100px;margin:0 auto;padding:32px;}
+    header{
+      position:relative;
+      border-radius:calc(var(--radius) + 10px);
+      padding:28px 24px 24px 24px;
+      background: linear-gradient(135deg, rgba(77,163,255,.18), rgba(123,210,255,.10));
+      border:1px solid rgba(125,160,210,.25);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    header .title{display:flex;gap:14px;align-items:center}
+    .badge{
+      font-size:12px; color:#0b1020; background:linear-gradient(90deg, var(--primary), var(--primary-2));
+      font-weight:700; letter-spacing:.5px; border-radius:999px; padding:6px 10px; text-transform:uppercase;
+    }
+    h1{margin:6px 0 4px; font-size:28px}
+    p.sub{margin:0;color:var(--muted);}.grid{
+  display:grid; gap:18px; margin-top:20px;
+  grid-template-columns:repeat(12, 1fr);
+}
+.col-4{grid-column:span 4}
+.col-8{grid-column:span 8}
+@media (max-width: 920px){ .col-4, .col-8{ grid-column:span 12 } }
+
+.card{
+  background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+  border:1px solid rgba(125,160,210,.18);
+  border-radius:var(--radius);
+  box-shadow: var(--shadow);
+  padding:18px;
+}
+
+.method{
+  display:flex; flex-direction:column; gap:14px;
+  min-height:220px;
+}
+.method-head{display:flex; align-items:center; justify-content:space-between; gap:12px}
+.brand{display:flex; align-items:center; gap:12px}
+.logo{
+  width:44px; height:44px; border-radius:12px; display:grid; place-items:center;
+  background:linear-gradient(135deg, rgba(77,163,255,.18), rgba(123,210,255,.10));
+  border:1px solid rgba(125,160,210,.25);
+}
+.brand h3{margin:0;font-size:18px}
+.hint{font-size:12px;color:var(--muted)}
+
+.number-wrap{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.number{
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-weight:700; letter-spacing:1.2px; font-size:22px; padding:10px 12px; border-radius:12px;
+  background:rgba(77,163,255,.06); border:1px dashed rgba(125,160,210,.35);
+  user-select:all; cursor:text;
+}
+.btn{
+  appearance:none; border:none; border-radius:12px; cursor:pointer; font-weight:700;
+  padding:10px 14px; background:rgba(77,163,255,.15); color:var(--text);
+  border:1px solid rgba(125,160,210,.35); box-shadow:inset 0 -4px 8px rgba(0,0,0,.08);
+  transition: transform .06s ease, box-shadow .2s ease, background .2s ease;
+}
+.btn:hover{box-shadow:0 8px 20px rgba(77,163,255,.12)}
+.btn:active{transform:translateY(1px)}
+
+.qr{
+  width:100%; aspect-ratio:1/1; border-radius:14px; overflow:hidden;
+  border:1px solid rgba(125,160,210,.25); background:#0a0f1f; display:grid; place-items:center;
+}
+.qr img{width:100%; height:100%; object-fit:cover}
+
+.steps{display:flex; flex-direction:column; gap:14px}
+.steps ol{margin:0; padding-left:20px}
+.muted{color:var(--muted)}
+
+.toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
+  background:#0a141f; border:1px solid rgba(125,160,210,.35); padding:10px 14px; border-radius:12px;
+  opacity:0; pointer-events:none; transition: all .25s ease; box-shadow: var(--shadow);
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+.footer{margin:20px 0 8px; text-align:center; font-size:12px; color:var(--muted)}
+a.link{color:var(--primary); text-decoration:none}
+a.link:hover{text-decoration:underline}
+
+/* Focus styles */
+.btn:focus-visible, .number:focus-visible, a:focus-visible, .qr a:focus-visible{outline:none; box-shadow:var(--ring);}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title">
+        <span class="badge">Pembayaran</span>
+      </div>
+      <h1>Metode Pembayaran</h1>
+      <p class="sub">Silakan pilih salah satu: DANA, GoPay, atau QRIS. Setelah transfer, kirim bukti untuk verifikasi.</p>
+    </header><section class="grid">
+  <!-- DANA -->
+  <div class="card col-4 method">
+    <div class="method-head">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <!-- Simple wallet icon -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 7.5C3 6.12 4.12 5 5.5 5H17.5C18.88 5 20 6.12 20 7.5V9H17C15.343 9 14 10.343 14 12C14 13.657 15.343 15 17 15H20V16.5C20 17.88 18.88 19 17.5 19H5.5C4.12 19 3 17.88 3 16.5V7.5Z" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="16" y="10.5" width="6" height="3" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <h3>DANA</h3>
+      </div>
+      <span class="hint">No. Tujuan</span>
+    </div>
+    <div class="number-wrap">
+      <span id="dana-number" class="number">085124533553</span>
+      <button class="btn" data-copy="#dana-number">Salin</button>
+    </div>
+    <span class="muted">Nama penerima : Ferdi Ardiansyah.</span>
+  </div>
+
+  <!-- GoPay -->
+  <div class="card col-4 method">
+    <div class="method-head">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <!-- Simple bolt icon for GoPay vibe -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M13 2L3 14H11L9 22L21 10H13L13 2Z" stroke="currentColor" stroke-width="1.5" fill="none"/>
+          </svg>
+        </div>
+        <h3>GoPay</h3>
+      </div>
+      <span class="hint">No. Tujuan</span>
+    </div>
+    <div class="number-wrap">
+      <span id="gopay-number" class="number">083841290789</span>
+      <button class="btn" data-copy="#gopay-number">Salin</button>
+    </div>
+    <span class="muted">Pastikan nomor benar sebelum kirim.</span>
+  </div>
+
+  <!-- QRIS -->
+  <div class="card col-4 method">
+    <div class="method-head">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <!-- QR icon -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 4H10V10H4V4Z" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M14 4H20V10H14V4Z" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M4 14H10V20H4V14Z" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M14 14H16V16H14V14Z" fill="currentColor"/>
+            <path d="M18 14H20V16H18V14Z" fill="currentColor"/>
+
+<path d="M16 18H20V20H16V18Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <h3>QRIS</h3>
+      </div>
+      <span class="hint">Scan untuk bayar</span>
+    </div>
+    <div class="qr">
+      <img src="https://img1.pixhost.to/images/8313/635960873_zyyco.jpg" alt="QRIS" loading="lazy" />
+    </div>
+    <div class="number-wrap">
+      <a class="btn" href="https://img1.pixhost.to/images/8313/635960873_zyyco.jpg" download>Unduh QR</a>
+      <a class="btn" href="https://img1.pixhost.to/images/8313/635960873_zyyco.jpg" target="_blank" rel="noopener">Buka di Tab</a>
+    </div>
+  </div>
+</section>
+
+<section class="grid" style="margin-top:22px;">
+  <div class="card col-8 steps">
+    <h3 style="margin:0 0 6px">Cara Pembayaran</h3>
+    <ol>
+      <li>Pilih metode (DANA / GoPay / QRIS).</li>
+      <li>Transfer sesuai nominal pesanan Anda.</li>
+      <li>Jika via DANA/GoPay, pastikan nomor tujuan <strong>tepat</strong>.</li>
+      <li>Screenshot/unduh bukti pembayaran.</li>
+      <li>Kirim bukti ke admin untuk verifikasi.</li>
+    </ol>
+    <p class="muted">Tip: gunakan tombol <em>Salin</em> agar nomor tidak salah.</p>
+  </div>
+  <div class="card col-4">
+    <h3 style="margin:0 0 10px">Catatan</h3>
+    <ul style="margin:0 0 6px 18px">
+      <li>Tidak menerima <em>cashback</em> pihak ketiga.</li>
+      <li>Konfirmasi lebih cepat, proses lebih cepat.</li>
+      <li>Mohon simpan struk sampai pesanan selesai.</li>
+    </ul>
+  </div>
+</section>
+
+<p class="footer">© <span id="year"></span> Pembayaran • Dibuat ringkas, aman, dan responsif.</p>
+
+  </div>  <div class="toast" id="toast">Nomor tersalin</div>  <script>
+    // Tahun dinamis
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Copy to clipboard logic
+    function showToast(msg){
+      const t = document.getElementById('toast');
+      t.textContent = msg || 'Tersalin';
+      t.classList.add('show');
+      setTimeout(()=> t.classList.remove('show'), 1800);
+    }
+
+    document.querySelectorAll('[data-copy]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const target = document.querySelector(btn.getAttribute('data-copy'));
+        const text = target?.textContent?.trim();
+        try{
+          await navigator.clipboard.writeText(text);
+          showToast('Nomor tersalin');
+        }catch(e){
+          // fallback: select text for manual copy
+          const range = document.createRange();
+          range.selectNodeContents(target);
+          const sel = window.getSelection();
+          sel.removeAllRanges(); sel.addRange(range);
+          showToast('Silakan tekan Ctrl/Cmd + C');
+        }
+      })
+    })
+  </script></body>
+</html>
